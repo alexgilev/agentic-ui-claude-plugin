@@ -36,7 +36,7 @@ When the assistant calls a tool, the app sends the tool name and the tool inputs
 
 ## How to sign in
 
-The first time the assistant uses a tool, the app opens the Agentic UI sign-in page in your browser. Sign in with an existing Agentic UI account that includes design-system access. The app keeps the access token. You do not enter a key or a password in the conversation. To stop access, disconnect Agentic UI in the app. If the assistant saved a registry credential, that credential stops working on its own within 60 minutes.
+The first time the assistant uses a tool, the app opens the Agentic UI sign-in page in your browser. Sign in with an existing Agentic UI account that includes design-system access. The app keeps the access token. You do not enter a key or a password in the conversation. Your connection stays until you disconnect it. Signing out of the Agentic UI website, or setting or resetting your password, does not disconnect it. It ends if you disconnect it, if a charge is refunded or reversed, or if you delete your account. A ban blocks all access while it lasts. To stop access, disconnect Agentic UI in the app. If the assistant saved a registry credential, that credential stops working on its own within 60 minutes.
 
 ## Privacy and terms
 
