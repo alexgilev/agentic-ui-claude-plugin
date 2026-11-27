@@ -115,7 +115,7 @@ For each story, use its served recipe: rebuild the story from it, list what it d
    - The end state: the frame of `endState`, which the story shows after its play steps. Build the page so that it rests on that frame.
    - The imports: the names in `components`, from the package root only.
 3. `omits` lists what the recipe does not serve. Report each item in the result as not served, and never invent it. The one exception is a raster that `assets` lists: item 4.
-4. A raster image the story renders (`.png`, `.webp` and the like) is not inlined: `assets` lists each one as `{ path, hash, bytes, mime }`, and `render` holds its repo path as a string constant, `const <binding> = "<path>";`. For each one, call `get_asset` with `{ path }`. When the answer has `pageCount`, call it again with `{ path, page }` for each later page and join the `text` of every page in page order, as in item 1. Decode `data` from base64, check that the bytes have the SHA-256 `hash` and the size `bytes`, and save them byte for byte as a file in the project. Then point that binding at the saved file instead of the path. Use that exact file. Never use another image, a placeholder or a redrawn image in its place. If the download or the check fails, report the image as not matched.
+4. A raster image the story renders (`.png`, `.webp` and the like) is not inlined: `assets` lists each one as `{ path, hash, bytes, mime }`, and `render` holds its repo path as a string constant, `const <binding> = "<path>";`. For each one, call `get_asset` with `{ path }`. The answer gives `download: { url, expiresAt }`, a signed link that lives one hour. Download it to a file in the project with one shell command: `curl -fsSL "<url>" -o <file>`. On Windows, `curl.exe` takes the same flags, or in PowerShell run `Invoke-WebRequest -Uri "<url>" -OutFile <file>`. Then check the file: `shasum -a 256 <file>` must print `hash`, and `wc -c < <file>` must print `bytes`. In PowerShell, `(Get-FileHash -Algorithm SHA256 <file>).Hash.ToLower()` must print `hash` and `(Get-Item <file>).Length` must print `bytes`. Then point that binding at the saved file instead of the path. Use that exact file. Never type the image bytes or base64 yourself, and never use the link as an image source in the app. Never use another image, a placeholder or a redrawn image in its place. With no shell or network access, or if the download or the check fails, report the image as not matched.
 5. When the tool list has no recipe tool, or a story carries no `recreate` pointer, the story has no served recipe. Say so in the report, build only what the props, the spec and the story's own `args` show, and report each part of the story that you could not match.
 
 ## 2. Write the import line
@@ -133,7 +133,7 @@ import "@agentic-ui/design-system/document.css";
 <!-- index.html, in <head>: -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Departure+Mono&family=Geist:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Departure+Mono&family=Geist:wght@600&family=Inter+Tight:wght@100;300&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
 
 // Theme, "light" or "dark", on <html> and <body>:
 function applyTheme(theme) {
