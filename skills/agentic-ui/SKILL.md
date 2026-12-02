@@ -35,8 +35,8 @@ Do these steps in this order for every component, screen or page. Stop at the fi
 4. Apply the document setup once at the app root: `recreate.setup` of the component answer, as it is. It imports `styles.css` and then `document.css`, which sets the body font and resets the body margin to the zero spacing token (`--spacing-padding-none`), and gives the font links and the theme attribute.
 5. Search, and pick the composed component or template over its parts: step 1 of "Fetch the component rules". For example, take `navbar` over `navbar-link`, and `agent-chat` over the chat parts.
 6. Get the component with its story arguments and data: the served recipe of every story, all its pages joined, and each raster that it lists. The section "Each story's recipe" says how.
-7. Build the page or component: steps 2 to 4, from the package imports only, and rebuild each story from its recipe.
-8. Self-check against the story: the section "Report the result".
+7. Build the page or component: steps 2 to 4, from the package imports only, and rebuild each story from its recipe. Read the contract of each component that you place with `get_contract` first: the skill `agentic-ui-contracts`, part 1.
+8. Self-check against the story: the section "Report the result". Run the contract checker on the code and fix every error before you report: the skill `agentic-ui-contracts`, part 2.
 
 ## Setup
 
@@ -69,7 +69,7 @@ The names in this skill are the names in this plugin's tool list. Call a name on
 
 If a name from this skill is not in the tool list, do not stop yet. Look for the setup skill in this plugin. If the setup skill has a table of earlier tool names, use that table for every step of this skill: call the earlier name that the table gives in place of each tool name. Start again at item 1 of this section with the earlier names. Then continue with step 1.
 
-If there is no table, read the tool list. When it has a tool for the same step, call that tool and continue. Match the step by the work, not by the name in this skill: confirm the connection, read the data version, search components, read one component, read its spec, search tokens, read one token, search guidelines, read one guideline, read the theme status, search docs, read one doc, or read the library index. Match the two recipe tools of the section "Each story's recipe" the same way: read one story's recipe, or read one story image. Do not tell the user that a name from this skill is missing, and do not stop, only because the list uses a different name for that step.
+If there is no table, read the tool list. When it has a tool for the same step, call that tool and continue. Match the step by the work, not by the name in this skill: confirm the connection, read the data version, search components, read one component, read its spec, search tokens, read one token, search guidelines, read one guideline, read the theme status, search docs, read one doc, or read the library index. Match the two recipe tools of the section "Each story's recipe" the same way: read one story's recipe, or read one story image. Match the two contract tools the same way: read one component contract, or check code against the contracts. Do not tell the user that a name from this skill is missing, and do not stop, only because the list uses a different name for that step.
 
 If the tool list has no tool for the step, do one of these. Then stop.
 
@@ -98,6 +98,8 @@ The credential of a `configured: true` answer ends at its `expiresAt` time, 60 m
 3. Call `get_component_spec` with the same id. Read the allowed values of each prop and the `forbidden` list.
 4. Call `search_guidelines`, then `get_guideline` for at least `code`, `tokens` and `motion`.
 5. Call `get_theme_status` before you use a theme. Do not use a theme that is not shipped.
+
+Then read the whole contract of the component: call `get_contract` with the `id` of the `contract` field of the `get_component` answer, and join its pages when it has `pageCount`. The contract comes from the code, the source of truth, and lists every prop, value, default, state, token and forbidden combination. The skill `agentic-ui-contracts` says how to use it.
 
 Use only the props and values that these results show. Write each value exactly as the spec writes it, with the same case and spaces. If the search finds nothing, or no hit is that component, try one narrower word. If there is still no hit for that component, tell the user that the component is not published. Do not read a different hit in its place.
 
@@ -131,9 +133,7 @@ import "@agentic-ui/design-system/styles.css";
 import "@agentic-ui/design-system/document.css";
 
 <!-- index.html, in <head>: -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Departure+Mono&family=Geist:wght@600&family=Inter+Tight:wght@100;300&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+<link href="/fonts/fonts.css" rel="stylesheet" />
 
 // Theme, "light" or "dark", on <html> and <body>:
 function applyTheme(theme) {
@@ -195,6 +195,7 @@ Compare the build with the recipe of each story before you report:
 - Each image: the file that the asset tool served for each item of `assets`, with its `hash`.
 - No value from the `forbidden` list.
 - The styles import of `recreate.css` at the app entry, the document setup of step 4 of "Workflow", and the `data-theme` value of each shipped theme.
+- The contract checker: run `npx --no agentic-ui-check --json <files or folders>` in the project, or call `check_code` with the files, and fix every error until none is left. The skill `agentic-ui-contracts`, part 2, says how. If you cannot run it, say that the code is not checked.
 
 Correct each difference. Then report:
 
@@ -202,6 +203,7 @@ Correct each difference. Then report:
 - Give the data version label from `get_source_info`.
 - List each item of `omits` as not served, and each story that has no served recipe.
 - List each part that you could not match, with the tool result that stopped you.
+- Give the contract `id` and `hash` of each component, and the error and warning counts of the last checker run.
 
 ## Errors
 
